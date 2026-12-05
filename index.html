@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#520505">
+<title>המסע של טל</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#6E0707; --bg-deep:#520505;
+  --cream:#FAF3E0; --cream-hi:#FFFDF8;
+  --ink:#2B1212; --ink-soft:#5E4040;
+  --ok:#2D6A5B; --ok-bg:#DCECE6;
+  --bad:#B91C1C; --bad-bg:#FDF0F0;
+  --amber:#C97A16;
+  --line:#E6D9BC;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--cream);
+  font-family:'Heebo','Rubik',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  font-size:16px; line-height:1.55; overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit; color:inherit; cursor:pointer; touch-action:manipulation}
+.wrap{max-width:520px; margin:0 auto; padding:0 16px}
+
+/* ---------- top: bar + Tal card ---------- */
+.top{position:sticky; top:0; z-index:10; background:var(--bg); padding-bottom:10px;
+  padding-top:env(safe-area-inset-top)}
+.bar{background:var(--bg-deep)}
+.bar .wrap{display:flex; align-items:center; gap:8px; min-height:48px}
+.bar .stage{flex:1; font-weight:700; font-size:15px}
+.bar button{
+  min-height:40px; min-width:44px; padding:0 12px; border-radius:10px;
+  background:transparent; border:1px solid rgba(250,243,224,.35); font-size:14px; font-weight:500;
+}
+.bar button:active{background:rgba(250,243,224,.12)}
+.tal{
+  margin-top:10px; background:var(--cream); color:var(--ink); border-radius:16px;
+  display:flex; align-items:center; gap:12px; padding:10px 12px;
+}
+.tal svg{width:84px; height:84px; flex:none; border-radius:14px; display:block}
+.tal .info{flex:1; min-width:0}
+.tal .who{font-size:12px; color:var(--ink-soft); font-weight:500}
+.tal .mood{font-weight:700; font-size:15px; line-height:1.3; margin:1px 0 7px; min-height:2.6em;
+  display:flex; align-items:center}
+.meter-label{display:flex; justify-content:space-between; font-size:12px; color:var(--ink-soft)}
+.meter{height:10px; border-radius:6px; background:#EADFC6; overflow:hidden; margin-top:3px}
+.meter i{display:block; height:100%; width:10%; background:var(--ok); border-radius:6px;
+  transition:width 1.4s cubic-bezier(.3,.7,.2,1)}
+#bgRect{transition:fill 1.4s ease}
+.rain{animation:rain 0.9s linear infinite}
+@keyframes rain{from{transform:translateY(-14px)}to{transform:translateY(0)}}
+
+/* ---------- content ---------- */
+main{padding-top:6px; padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:26px; line-height:1.25; margin:8px 0 6px; font-weight:800}
+h2{font-size:20px; line-height:1.3; margin:6px 0 10px; font-weight:800}
+p{margin:0 0 10px}
+.card{background:var(--cream); color:var(--ink); border-radius:16px; padding:16px; margin:12px 0}
+.card.hi{background:var(--cream-hi)}
+.notice{border:1px solid rgba(250,243,224,.4); border-radius:14px; padding:12px 14px; font-size:14px; margin:12px 0}
+.instr{font-weight:500; margin:12px 0}
+.story{border-inline-start:4px solid var(--amber); background:var(--cream-hi)}
+.story .lbl,.lbl{font-size:12px; font-weight:700; color:var(--amber); margin-bottom:4px; letter-spacing:.02em}
+.quote{color:#7A4A0C; font-weight:500}
+
+.btn{
+  display:block; width:100%; min-height:52px; padding:12px 16px; border-radius:14px; border:0;
+  background:var(--cream); color:var(--bg-deep); font-weight:700; font-size:17px; margin-top:14px;
+}
+.btn:active{transform:translateY(1px)}
+.btn.go{background:var(--ok); color:#fff}
+
+.item-text{font-weight:500; margin-bottom:10px}
+.pair{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.opt{
+  min-height:48px; padding:10px 12px; border-radius:12px; background:var(--cream-hi);
+  border:2px solid var(--line); color:var(--ink); font-weight:500; font-size:15px; text-align:center; width:100%;
+}
+.opt.on{border-color:var(--bg); background:#F6E4D8; font-weight:700}
+.opt.right{border-color:var(--ok); background:var(--ok-bg); color:#1F4D42; font-weight:700}
+.opt .sub{display:block; font-weight:400; font-size:13px; color:var(--ink-soft); margin-top:2px}
+.opt.right .sub{color:#1F4D42}
+.stack{display:grid; gap:8px}
+
+/* slots (bubbles / pans / track) */
+.slot{
+  background:var(--cream); color:var(--ink); border-radius:16px; padding:14px; margin:10px 0;
+  border:2px solid transparent; cursor:pointer; position:relative;
+}
+.slot.sel{border-color:var(--amber); box-shadow:0 0 0 3px rgba(201,122,22,.35)}
+.slot.done{border-color:var(--ok)}
+.bubble{border-radius:18px 18px 18px 4px}
+.hole{
+  margin-top:10px; min-height:48px; border-radius:12px; border:2px dashed #CDBB94; color:var(--ink-soft);
+  display:flex; align-items:center; justify-content:center; text-align:center; font-size:14px; padding:8px 10px;
+}
+.chip{
+  margin-top:10px; width:100%; min-height:48px; border-radius:12px; border:0; padding:10px 12px;
+  background:var(--bg); color:var(--cream); font-weight:500; font-size:15px; text-align:center;
+}
+.slot.done .chip{background:var(--ok)}
+.pool{display:grid; gap:8px; margin-top:14px}
+.pool-title{font-size:13px; opacity:.85; margin-top:16px}
+.pool .opt{text-align:start}
+.pool.tags .opt{text-align:center}
+
+.scale{display:block; width:190px; height:92px; margin:6px auto 0}
+.beam{transform-origin:100px 26px; transform:rotate(-9deg); transition:transform 1.3s cubic-bezier(.3,.7,.2,1)}
+.scale.even .beam{transform:rotate(0deg)}
+
+.track{display:grid; gap:8px}
+.step{
+  display:flex; align-items:center; gap:10px; min-height:52px; border-radius:12px; padding:8px 12px; width:100%;
+  background:rgba(250,243,224,.1); border:2px dashed rgba(250,243,224,.4); color:var(--cream); text-align:start; font-size:15px;
+}
+.step .n{flex:none; width:30px; height:30px; border-radius:50%; background:var(--cream); color:var(--bg-deep);
+  font-weight:800; display:flex; align-items:center; justify-content:center}
+.step.full{background:var(--cream); color:var(--ink); border-style:solid; border-color:var(--cream); font-weight:500}
+.step.full .n{background:var(--bg); color:var(--cream)}
+.step.done{border-color:var(--ok); background:var(--ok-bg)}
+.step.done .n{background:var(--ok)}
+
+.counter{font-weight:700; color:var(--amber); font-size:14px}
+
+/* feedback */
+.fb{border-radius:14px; padding:14px 16px; margin-top:14px; color:var(--ink)}
+.fb.bad{background:var(--bad-bg); border:2px solid var(--bad)}
+.fb.good{background:var(--ok-bg); border:2px solid var(--ok)}
+.fb b{display:block; margin-bottom:2px}
+.fb.bad b{color:var(--bad)}
+.fb.good b{color:var(--ok)}
+.shake{animation:shake .38s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+
+.insight{display:flex; gap:12px; align-items:flex-start}
+.insight .n{flex:none; width:30px; height:30px; border-radius:50%; background:var(--ok); color:#fff; font-weight:800;
+  display:flex; align-items:center; justify-content:center}
+.sources{font-size:12.5px; opacity:.85; margin-top:16px; direction:rtl}
+.sources span{direction:ltr; unicode-bidi:isolate}
+:focus-visible{outline:3px solid var(--amber); outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  .rain,.shake,.fade{animation:none}
+  .beam,.meter i,#bgRect{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="bar"><div class="wrap">
+    <div class="stage" id="stageLbl">פתיחה</div>
+    <button id="muteBtn" aria-pressed="false" aria-label="השתקת צלילים">🔊 צליל</button>
+    <button id="restartBtn">↺ התחל מחדש</button>
+  </div></div>
+  <div class="wrap">
+    <div class="tal" aria-live="polite">
+      <svg viewBox="0 0 120 120" role="img" aria-label="איור של טל">
+        <defs><clipPath id="clip"><rect width="120" height="120" rx="16"/></clipPath></defs>
+        <g clip-path="url(#clip)">
+          <rect id="bgRect" width="120" height="120" fill="#3A3D48"/>
+          <circle id="glow" cx="60" cy="60" r="44" fill="#FFD98A" opacity="0"/>
+          <circle id="halo" cx="60" cy="60" r="52" fill="none" stroke="#FFE9B8" stroke-width="5" opacity="0"/>
+          <g id="clouds" fill="#767B8C">
+            <ellipse cx="26" cy="18" rx="20" ry="9"/><ellipse cx="42" cy="12" rx="14" ry="8"/>
+            <ellipse cx="92" cy="20" rx="22" ry="9"/><ellipse cx="78" cy="13" rx="13" ry="7"/>
+          </g>
+          <g id="rain" stroke="#B9C4DA" stroke-width="1.4" stroke-linecap="round"><g class="rain">
+            <path d="M14 30l-2 7M30 40l-2 7M20 60l-2 7M100 34l-2 7M108 56l-2 7M92 48l-2 7M12 84l-2 7M106 82l-2 7M24 22l-2 7M96 20l-2 7M30 74l-2 7M94 70l-2 7"/>
+          </g></g>
+          <g id="leaves" fill="#2D6A5B" opacity="0">
+            <ellipse cx="14" cy="26" rx="8" ry="3.6" transform="rotate(-35 14 26)"/>
+            <ellipse cx="24" cy="14" rx="7" ry="3.2" transform="rotate(-60 24 14)"/>
+            <ellipse cx="106" cy="26" rx="8" ry="3.6" transform="rotate(35 106 26)"/>
+            <ellipse cx="96" cy="14" rx="7" ry="3.2" transform="rotate(60 96 14)"/>
+            <ellipse cx="10" cy="44" rx="6" ry="2.8" transform="rotate(-15 10 44)" fill="#5E9A86"/>
+            <ellipse cx="110" cy="44" rx="6" ry="2.8" transform="rotate(15 110 44)" fill="#5E9A86"/>
+          </g>
+          <g id="hairBack"><path d="M37 60Q35 33 60 33Q85 33 83 60L85 97Q60 104 35 97Z" fill="#3B2416"/></g>
+          <path id="body" fill="#9B1C1C"/>
+          <path id="collar" fill="none" stroke="#7A1010" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="54" y="74" width="12" height="20" rx="4" fill="#E8B892"/>
+          <g id="head">
+            <circle cx="60" cy="60" r="20" fill="#F2C9A5"/>
+            <path d="M39.5 60Q41 38 61 39Q81 40 80.5 61Q74 47 59 48Q45 49 39.5 60Z" fill="#3B2416"/>
+            <circle id="blushL" cx="47" cy="70" r="4" fill="#F0937F" opacity="0"/>
+            <circle id="blushR" cx="73" cy="70" r="4" fill="#F0937F" opacity="0"/>
+            <path id="browL" stroke="#3B2416" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path id="browR" stroke="#3B2416" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <circle id="eyeL" cx="51" r="2.5" fill="#2B1212"/>
+            <circle id="eyeR" cx="69" r="2.5" fill="#2B1212"/>
+            <path id="tear" d="M46.5 69q-2.6 4.6 0 6.2q2.6-1.6 0-6.2z" fill="#8EC5F0"/>
+            <path id="mouth" stroke="#8A3B32" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+      </svg>
+      <div class="info">
+        <div class="who">טל, בת 17</div>
+        <div class="mood" id="moodTxt"></div>
+        <div class="meter-label"><span>מד תחושת מובנות ורוגע</span><span id="meterPct">10%</span></div>
+        <div class="meter"><i id="meterBar"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="screen"></main>
+
+<script>
+(function(){
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+const screen = $('#screen');
+
+/* ================= Tal ================= */
+const MOODS = [
+  {t:'מכונסת, מוצפת ולא מובנת', p:10},
+  {t:'מתחילה להרגיש שמישהו מקשיב', p:28},
+  {t:'מבינים מה עובר עליי, בלי שיפוט', p:46},
+  {t:'מרגישה בטוחה יותר לדבר בפתיחות', p:64},
+  {t:'יש לי כתובת מקצועית שמלווה אותי', p:82},
+  {t:'רגועה יותר, מובנת, ועם כלים להתמודד', p:100}
+];
+const FACE = [
+  {mouth:-5.5, brow:4,   gaze:3,   head:4.5, sh:7, tear:1,  rain:1,   cloud:1,   glow:0,   halo:0,  leaf:0, blush:0,   bg:'#3A3D48'},
+  {mouth:-3.5, brow:2.6, gaze:1.2, head:3,   sh:5, tear:.4, rain:.45, cloud:.7,  glow:0,   halo:0,  leaf:0, blush:0,   bg:'#5C5E6B'},
+  {mouth:0,    brow:.6,  gaze:0,   head:1.5, sh:3, tear:0,  rain:.1,  cloud:.45, glow:.2,  halo:0,  leaf:0, blush:.1,  bg:'#9A7A6C'},
+  {mouth:3,    brow:0,   gaze:0,   head:.5,  sh:2, tear:0,  rain:0,   cloud:.15, glow:.6,  halo:0,  leaf:0, blush:.3,  bg:'#DDBE92'},
+  {mouth:5.5,  brow:0,   gaze:0,   head:0,   sh:1, tear:0,  rain:0,   cloud:0,   glow:.55, halo:0,  leaf:1, blush:.45, bg:'#DDE9D4'},
+  {mouth:8,    brow:0,   gaze:0,   head:0,   sh:0, tear:0,  rain:0,   cloud:0,   glow:.95, halo:.9, leaf:1, blush:.55, bg:'#F1EBCB'}
+];
+let cur = Object.assign({}, FACE[0]), raf = 0;
+const el = id => document.getElementById(id);
+function draw(f){
+  const hy = f.head, rot = f.head * 1.2;
+  const tf = 'translate(0 ' + hy + ') rotate(' + rot + ' 60 84)';
+  el('head').setAttribute('transform', tf);
+  el('hairBack').setAttribute('transform', tf);
+  const s = f.sh, top = 90 + s * .5;
+  el('body').setAttribute('d', 'M' + (16 + s) + ' 124Q' + (18 + s) + ' ' + (97 + s) + ' 47 ' + top +
+    'L73 ' + top + 'Q' + (102 - s) + ' ' + (97 + s) + ' ' + (104 - s) + ' 124Z');
+  el('collar').setAttribute('d', 'M50 ' + (top + .5) + 'Q60 ' + (top + 7) + ' 70 ' + (top + .5));
+  const by = 54 + f.brow * .45;
+  el('browL').setAttribute('d', 'M45 ' + (by + f.brow * .5) + 'L55 ' + (by - f.brow * .7));
+  el('browR').setAttribute('d', 'M75 ' + (by + f.brow * .5) + 'L65 ' + (by - f.brow * .7));
+  el('eyeL').setAttribute('cy', 63.5 + f.gaze); el('eyeR').setAttribute('cy', 63.5 + f.gaze);
+  const w = 6 + Math.max(0, f.mouth) * .45;
+  el('mouth').setAttribute('d', 'M' + (60 - w) + ' 76.5Q60 ' + (76.5 + f.mouth * 1.15) + ' ' + (60 + w) + ' 76.5');
+  el('tear').setAttribute('opacity', f.tear);
+  el('rain').setAttribute('opacity', f.rain);
+  el('clouds').setAttribute('opacity', f.cloud);
+  el('glow').setAttribute('opacity', f.glow);
+  el('halo').setAttribute('opacity', f.halo);
+  el('leaves').setAttribute('opacity', f.leaf);
+  el('blushL').setAttribute('opacity', f.blush); el('blushR').setAttribute('opacity', f.blush);
+}
+function setMood(i, animate){
+  const m = MOODS[i], to = FACE[i];
+  el('moodTxt').textContent = m.t;
+  el('meterPct').textContent = m.p + '%';
+  el('meterBar').style.width = m.p + '%';
+  el('bgRect').setAttribute('fill', to.bg);
+  cancelAnimationFrame(raf);
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if (!animate || reduce) { cur = Object.assign({}, to); draw(cur); return; }
+  const from = Object.assign({}, cur), t0 = performance.now(), D = 1400;
+  (function tick(now){
+    let k = Math.min(1, (now - t0) / D); k = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    for (const key in to) if (typeof to[key] === 'number') cur[key] = from[key] + (to[key] - from[key]) * k;
+    draw(cur);
+    if (k < 1) raf = requestAnimationFrame(tick);
+  })(t0);
+}
+
+/* ================= Sound ================= */
+let ctx = null, muted = false;
+function tone(freq, start, dur, vol, type){
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + start;
+  o.type = type || 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + .05);
+}
+function sfx(kind){
+  if (muted) return;
+  try {
+    if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); }
+    if (ctx.state === 'suspended') ctx.resume();
+    if (kind === 'tap') tone(520, 0, .09, .05);
+    else if (kind === 'bad') { tone(294, 0, .2, .07); tone(247, .13, .28, .07); }
+    else if (kind === 'ok') { tone(660, 0, .16, .07); tone(880, .1, .22, .06); }
+    else if (kind === 'win') { tone(523, 0, .3, .07); tone(659, .13, .3, .07); tone(784, .26, .5, .07); }
+  } catch (e) {}
+}
+el('muteBtn').addEventListener('click', function(){
+  muted = !muted;
+  this.textContent = muted ? '🔇 מושתק' : '🔊 צליל';
+  this.setAttribute('aria-pressed', muted);
+  this.setAttribute('aria-label', muted ? 'הפעלת צלילים' : 'השתקת צלילים');
+  if (!muted) sfx('tap');
+});
+el('restartBtn').addEventListener('click', function(){
+  if (stage === 0 || confirm('להתחיל את הפעילות מחדש?')) start();
+});
+
+/* ================= Helpers ================= */
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function shuffleMoved(a){ let r, n = 0; do { r = shuffle(a); n++; } while (n < 20 && r.every((x, i) => x === a[i])); return r; }
+function shake(node){ if (!node) return; node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake'); }
+let stage = 0, solved = 0, locked = false;
+
+function fail(hint, node){
+  sfx('bad'); shake(node || $('#work'));
+  const fb = $('#fb');
+  fb.className = 'fb bad fade';
+  fb.innerHTML = '<b>נסו שוב!</b>' + hint;
+  fb.scrollIntoView({block:'nearest', behavior:'smooth'});
+}
+function note(text){
+  const fb = $('#fb');
+  fb.className = 'fb bad fade'; fb.innerHTML = text; shake(fb);
+  fb.scrollIntoView({block:'nearest', behavior:'smooth'});
+}
+function clearFb(){ const fb = $('#fb'); if (fb && !locked) { fb.className = ''; fb.innerHTML = ''; } }
+function win(text){
+  locked = true; sfx('win');
+  solved = stage; setMood(solved, true);
+  const chk = $('#checkBtn'); if (chk) chk.remove();
+  const fb = $('#fb');
+  fb.className = 'fb good fade';
+  fb.innerHTML = '<b>✓ נכון</b>' + text;
+  const b = document.createElement('button');
+  b.className = 'btn go'; b.textContent = stage < 5 ? 'לשלב הבא ←' : 'לסיום ←';
+  b.addEventListener('click', () => { sfx('tap'); go(stage + 1); });
+  fb.after(b);
+  setTimeout(() => b.scrollIntoView({block:'nearest', behavior:'smooth'}), 60);
+}
+function frame(html, withCheck){
+  screen.innerHTML = '<div class="fade">' + html + '<div id="work"></div>' +
+    (withCheck ? '<button class="btn" id="checkBtn">בדיקה</button>' : '') +
+    '<div id="fb" role="status" aria-live="polite"></div></div>';
+}
+function go(n){
+  stage = n; locked = false;
+  el('stageLbl').textContent = n === 0 ? 'פתיחה' : n > 5 ? 'סיום' : 'שלב ' + n + ' מתוך 5';
+  [intro, stage1, stage2, stage3, stage4, stage5, finale][n]();
+  window.scrollTo(0, 0);
+}
+function start(){ solved = 0; setMood(0, false); go(0); }
+
+/* ================= Intro ================= */
+function intro(){
+  screen.innerHTML = '<div class="fade">' +
+    '<h1>המסע של טל</h1>' +
+    '<div class="notice">הפעילות כוללת תכנים העוסקים בפגיעה עצמית ובמחשבות אובדניות. ניתן להפסיק את הפעילות בכל שלב. המשחק נועד ללמידה אקדמית ואינו מהווה כלי אבחוני או טיפולי.</div>' +
+    '<p class="instr">קראו את סיפורה של טל ועברו 5 שלבים קצרים. ככל שתדייקו ותבינו את מה שעובר עליה — טל תרגיש מובנת ורגועה יותר.</p>' +
+    '<div class="card story"><div class="lbl">תיאור המקרה · טל, בת 17</div>' +
+    '<p>טל, תלמידת כיתה י"א בת 17, מופנית לייעוץ לאחר שחברה קרובה שיתפה את יועצת בית הספר שטל פוגעת בעצמה. בשיחה הראשונה טל מודה שבמהלך השנה האחרונה חתכה את זרועותיה בסכין גילוח כ-12 פעמים (ב-10 ימים שונים), בעיקר אחרי ריבים קשים עם אמה או תחושות של ביקורת עצמית וריקנות.</p>' +
+    '<p class="quote">לדבריה: "אני לא רוצה למות. כשאני מוצפת או מנותקת מעצמי, הכאב הפיזי הוא הדבר היחיד שמרגיע אותי ומחזיר אותי לקרקע. האמת שזה לא מפריע לי — זה עוזר לי לתפקד, ואני לא בטוחה שאני רוצה להפסיק."</p>' +
+    '<p style="margin:0">בנוסף, לעיתים בלחץ היא כוססת ציפורניים וקולפת גלדים, או צמה יום-יומיים כעונש לעצמה. היא מתביישת מאוד, מסתירה את הצלקות, וסיפרה רק לחברה אחת שהשביעה אותה לא לספר לאף אחד.</p></div>' +
+    '<button class="btn" id="startBtn">מתחילים בסיפור ←</button></div>';
+  $('#startBtn').addEventListener('click', () => { sfx('tap'); go(1); });
+}
+
+/* ================= Stage 1: checklist ================= */
+function stage1(){
+  const items = shuffle([
+    {t:'חיתוך בזרוע בסכין גילוח (כ-12 פעמים השנה, גורם לדימום)', a:true},
+    {t:'צום של יום-יומיים כעונש עצמי אחרי ריב', a:false},
+    {t:'כסיסת ציפורניים וקילוף גלדים לפני מבחנים', a:false}
+  ]);
+  const pick = [null, null, null];
+  frame('<h2>צ\'ק-ליסט — מה נחשב NSSI ומה לא?</h2>' +
+    '<p class="instr">לפניכם 3 התנהגויות מהסיפור של טל. סמנו לכל התנהגות האם היא נחשבת NSSI או לא נחשבת NSSI, ולאחר מכן לחצו על \'בדיקה\'.</p>', true);
+  const work = $('#work');
+  function render(){
+    work.innerHTML = items.map((it, i) =>
+      '<div class="card"><div class="item-text">' + it.t + '</div><div class="pair">' +
+      [true, false].map(v => '<button class="opt' + (pick[i] === v ? (locked ? ' right' : ' on') : '') +
+        '" data-i="' + i + '" data-v="' + (v ? 1 : 0) + '" aria-pressed="' + (pick[i] === v) + '">' +
+        (v ? 'נחשב NSSI' : 'לא נחשב NSSI') + '</button>').join('') + '</div></div>').join('');
+  }
+  render();
+  work.addEventListener('click', e => {
+    const b = e.target.closest('.opt'); if (!b || locked) return;
+    pick[+b.dataset.i] = b.dataset.v === '1'; sfx('tap'); clearFb(); render();
+  });
+  $('#checkBtn').addEventListener('click', () => {
+    if (pick.includes(null)) return note('סמנו תשובה לכל אחת מ-3 ההתנהגויות.');
+    if (items.every((it, i) => pick[i] === it.a)) {
+      win('מדויק! רק החיתוך נחשב NSSI כי הוא פגיעה ישירה ומכוונת ברקמת הגוף ללא כוונה אובדנית. הצום הוא פגיעה עקיפה (הנזק אינו מידי), וכסיסת ציפורניים וקילוף גלדים מוחרגים כהתנהגות קלה ונפוצה.');
+      render();
+    } else fail('זכרו ש-NSSI דורשת פגיעה ישירה ומיידית ברקמת הגוף, שאינה קלה או נורמטיבית.');
+  });
+}
+
+/* ================= Matching engine (stages 2, 3) ================= */
+function matcher(cfg){
+  const slots = cfg.slots, opts = shuffle(cfg.opts);
+  const placed = slots.map(() => null);
+  let sel = 0;
+  const work = $('#work');
+  function render(){
+    work.innerHTML = (cfg.before || '') + slots.map((s, i) => {
+      const o = placed[i] !== null ? opts.find(x => x.id === placed[i]) : null;
+      return '<div class="slot ' + (cfg.slotClass || '') + (sel === i && !locked ? ' sel' : '') + (locked ? ' done' : '') +
+        '" data-slot="' + i + '" role="button" tabindex="0" aria-pressed="' + (sel === i) + '">' +
+        (s.lbl ? '<div class="lbl">' + s.lbl + '</div>' : '') + '<div>' + s.t + '</div>' +
+        (o ? '<button class="chip" data-free="' + i + '">' + o.t + (locked ? '' : ' ✕') + '</button>'
+           : '<div class="hole">' + (sel === i ? cfg.holeSel : cfg.hole) + '</div>') + '</div>';
+    }).join('') +
+    (locked ? '' : '<div class="pool-title">' + cfg.poolTitle + '</div><div class="pool ' + (cfg.poolClass || '') + '">' +
+      opts.filter(o => !placed.includes(o.id)).map(o => '<button class="opt" data-opt="' + o.id + '">' + o.t + '</button>').join('') + '</div>');
+  }
+  render();
+  function nextEmpty(){ const i = placed.indexOf(null); return i === -1 ? null : i; }
+  work.addEventListener('click', e => {
+    if (locked) return;
+    const free = e.target.closest('[data-free]');
+    if (free) { const i = +free.dataset.free; placed[i] = null; sel = i; sfx('tap'); clearFb(); return render(); }
+    const o = e.target.closest('[data-opt]');
+    if (o) {
+      if (sel === null) sel = nextEmpty();
+      if (sel === null) sel = 0;
+      placed[sel] = o.dataset.opt; sel = nextEmpty(); sfx('tap'); clearFb(); return render();
+    }
+    const s = e.target.closest('[data-slot]');
+    if (s) { sel = +s.dataset.slot; sfx('tap'); render(); }
+  });
+  work.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-slot]')) { e.preventDefault(); e.target.click(); }
+  });
+  $('#checkBtn').addEventListener('click', () => {
+    if (placed.includes(null)) return note(cfg.incomplete);
+    if (slots.every((s, i) => placed[i] === s.a)) { win(cfg.win); sel = null; render(); if (cfg.onWin) cfg.onWin(); }
+    else fail(cfg.hint);
+  });
+}
+
+function stage2(){
+  frame('<h2>"פאזל המוח והרגש" — התאמת תפקידים ומנגנונים</h2>' +
+    '<p class="instr">חברו בין כל ציטוט של טל לבין המושג המתאים לו: לחצו קודם על בועת דיבור של טל, ואז על התגית שמתאימה לה למטה. בסיום לחצו \'בדיקה\'.</p>', true);
+  matcher({
+    slotClass:'bubble', poolClass:'tags',
+    slots:[
+      {lbl:'טל אומרת', t:'"לפעמים אני מרגישה קהות חושים מוחלטת, כאילו אני מנותקת מהגוף, והכאב מחזיר אותי להרגיש"', a:'dis'},
+      {lbl:'טל אומרת', t:'"הכאב הנפשי בראש שלי עמום ומציף, והחיתוך ממקד הכול במקום אחד ברור ונשלט"', a:'att'},
+      {lbl:'טל אומרת', t:'"דקה אחרי החיתוך, כשהכאב הפיזי מתחיל לדעוך, פתאום כל המתח בגוף יורד ואני נושמת"', a:'por'}
+    ],
+    opts:[
+      {id:'dis', t:'תפקיד תוך-אישי: יציאה מדיסוציאציה'},
+      {id:'att', t:'מנגנון: הסטת קשב ושליטה'},
+      {id:'por', t:'מנגנון: Pain Offset Relief (הקלה עם הפסקת הכאב)'}
+    ],
+    hole:'לחצו על הבועה כדי לבחור בה', holeSel:'עכשיו בחרו תגית מלמטה',
+    poolTitle:'התגיות:', incomplete:'שבצו תגית בכל אחת מ-3 הבועות.',
+    hint:'שימו לב לרמזים בכל משפט — ניתוק מהגוף, מיקוד ושליטה, או דעיכת הכאב הפיזי.',
+    win:'מעולה! הפגיעה משרתת אצל טל תפקידים תוך-אישיים (ויסות רגשי ויציאה מדיסוציאציה), והמנגנון המרכזי הוא Pain Offset Relief — דעיכת הכאב הפיזי מושכת איתה ירידה בכאב הרגשי.'
+  });
+}
+
+function stage3(){
+  frame('<h2>"שני צדי המאזניים" — הפרדוקס הכפול מול אובדנות</h2>' +
+    '<div class="card story"><div class="lbl">המשך הסיפור</div><p class="quote" style="margin:0">טל מספרת: "אמרתי לכם, כשאני חותכת אני לא מנסה להתאבד. להפך — בחודש האחרון היו לי ערבים שהרגשתי שעדיף לי להיעלם ולא להתעורר, והחיתוך הוא דווקא מה שעצר אותי מלעשות משהו קיצוני."</p></div>' +
+    '<p class="instr">לפניכם מאזניים עם שתי כפות ו-4 כרטיסיות (רק 2 מהן נכונות!). לחצו על כף במאזניים ואז על הכרטיסייה שמתאימה לה כדי לשבץ אותה. בסיום לחצו \'בדיקה\'.</p>', true);
+  matcher({
+    before:'<svg class="scale" id="scale" viewBox="0 0 200 96" aria-hidden="true">' +
+      '<path d="M100 22V84M78 88h44" stroke="#FAF3E0" stroke-width="5" stroke-linecap="round"/>' +
+      '<g class="beam"><path d="M30 26H170" stroke="#FAF3E0" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M30 26L14 58M30 26L46 58M170 26L154 58M170 26L186 58" stroke="#FAF3E0" stroke-width="2"/>' +
+      '<path d="M10 58h40a20 12 0 0 1-40 0zM150 58h40a20 12 0 0 1-40 0z" fill="#C97A16"/></g>' +
+      '<circle cx="100" cy="24" r="6" fill="#C97A16"/></svg>',
+    slots:[
+      {lbl:'כף ימין', t:'<b>"שסתום לחץ" נגד אובדנות</b>', a:'valve'},
+      {lbl:'כף שמאל', t:'<b>מנבא חזק לאורך זמן</b>', a:'pred'}
+    ],
+    opts:[
+      {id:'valve', t:'ההתנהגות משמשת אמצעי לוויסות עצמי שמאפשר לה להתמודד עם דחפים אובדניים ומונע ממנה לממש אותם.'},
+      {id:'pred', t:'עצם קיומה של פגיעה עצמית לא-אובדנית מנבא מחשבות וניסיונות אובדניים בעתיד בעוצמה שווה ואף חזקה יותר ממחשבות אובדניות עצמן.'},
+      {id:'d1', t:'מכיוון שרוב הפוגעים בעצמם עושים זאת לוויסות רגשי, נוכחות של NSSI מעידה על חוסן מפני ניסיון אובדני עתידי כל עוד אין תוכנית פעילה.'},
+      {id:'d2', t:'כאשר מתבגרת מדווחת על מחשבות אובדניות במקביל לחיתוך, יש לסווג את המעשה מחדש כניסיון התאבדות מוחלש ולא כ-NSSI.'}
+    ],
+    hole:'לחצו על הכף כדי לבחור בה', holeSel:'עכשיו בחרו כרטיסייה מלמטה',
+    poolTitle:'הכרטיסיות:', incomplete:'שבצו כרטיסייה בכל אחת משתי הכפות.',
+    hint:'בחרו את שתי הכרטיסיות שמתארות את שני צדי הפרדוקס — ויסות ברגע נתון מול ניבוי חזק לאובדנות לאורך זמן.',
+    win:'זהו הפרדוקס הכפול — מצד אחד NSSI יכול לשמש כ\'שסתום לחץ\' רגעי נגד מחשבות אובדניות, אך מצד שני הוא מנבא חזק לאובדנות לאורך זמן, ולכן חובה להעריך סיכון אובדני במקביל.',
+    onWin:() => { const s = $('#scale'); if (s) requestAnimationFrame(() => s.classList.add('even')); }
+  });
+}
+
+/* ================= Stage 4: order + secrecy ================= */
+function stage4(){
+  const steps = [
+    'הקשבה בפרטיות (רגועה ולא שיפוטית)',
+    'בירור צורך מיידי (טיפול רפואי וסכנה אובדנית)',
+    'הפעלת נוהל והיוועצות (עם הפסיכולוג החינוכי)',
+    'העברה אחראית (גורמי מקצוע ושיתוף הורים)',
+    'מעקב והמשכיות (שמירה על קשר גם אחרי ההפניה)'
+  ];
+  const pool = shuffleMoved([0, 1, 2, 3, 4]);
+  const order = [];
+  let secret = null;
+  frame('<h2>"מסלול התגובה הבטוחה" — המענה של היועצת</h2>' +
+    '<div class="card story"><div class="lbl">המשך הסיפור</div><p class="quote" style="margin:0">טל נכנסת לחדר היועצת ואומרת: "אל תספרי לאמא שלי!"</p></div>' +
+    '<p class="instr">סדרו את 5 שלבי המענה של היועצת לפי הסדר הנכון: לחצו על האריחים לפי הסדר מ-1 עד 5 (לחיצה על אריח במסלול מחזירה אותו למטה), ובחרו למטה את הכלל הנכון לגבי סודיות. בסיום לחצו \'בדיקה\'.</p>', true);
+  const work = $('#work');
+  function render(){
+    work.innerHTML = '<div class="track">' + [0, 1, 2, 3, 4].map(i => order[i] !== undefined
+        ? '<button class="step full' + (locked ? ' done' : '') + '" data-back="' + i + '"><span class="n">' + (i + 1) + '</span><span>' + steps[order[i]] + '</span></button>'
+        : '<div class="step"><span class="n">' + (i + 1) + '</span><span>' + (i === order.length ? 'האריח הבא ייכנס לכאן' : '') + '</span></div>').join('') + '</div>' +
+      (locked || order.length === 5 ? '' : '<div class="pool-title">האריחים:</div><div class="pool">' +
+        pool.filter(id => !order.includes(id)).map(id => '<button class="opt" data-tile="' + id + '">' + steps[id] + '</button>').join('') + '</div>') +
+      '<div class="pool-title">כלל הסודיות:</div><div class="stack" style="margin-top:8px">' +
+      [['no', 'אסור להבטיח סודיות מוחלטת'], ['yes', 'חובה להבטיח סודיות מוחלטת']].map(x =>
+        '<button class="opt' + (secret === x[0] ? (locked ? ' right' : ' on') : '') + '" data-sec="' + x[0] + '" aria-pressed="' + (secret === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
+  }
+  render();
+  work.addEventListener('click', e => {
+    if (locked) return;
+    const t = e.target.closest('[data-tile]'), b = e.target.closest('[data-back]'), s = e.target.closest('[data-sec]');
+    if (t) order.push(+t.dataset.tile);
+    else if (b) order.splice(+b.dataset.back, 1);
+    else if (s) secret = s.dataset.sec;
+    else return;
+    sfx('tap'); clearFb(); render();
+  });
+  $('#checkBtn').addEventListener('click', () => {
+    if (order.length < 5 || !secret) return note('שבצו את כל 5 האריחים במסלול ובחרו כלל סודיות.');
+    if (order.every((id, i) => id === i) && secret === 'no') {
+      win('מדויק! חשיפה לחבר אינה פנייה לעזרה — וכאשר תלמידה משתפת, הצוות לא מבטיח סודיות מוחלטת, מקשיב ללא שיפוטיות ופועל לפי 5 שלבי המענה והליווי.');
+      render();
+    } else fail('בדקו את סדר הפעולות (מתחילים בהקשבה ובירור צורך מיידי, ורק אחר כך נוהל, העברה ומעקב) ואת כלל הסודיות.');
+  });
+}
+
+/* ================= Stage 5: DBT-A ================= */
+function stage5(){
+  const skills = [
+    ['mind', 'קשיבות (Mindfulness)', 'התמקדות ברגע ההווה'],
+    ['dist', 'סבילות למצוקה', 'לעבור גל חירום בלי להחמיר'],
+    ['reg', 'ויסות רגשי', 'איזון רגשי לאורך השבוע'],
+    ['inter', 'יעילות בין-אישית ובקשת עזרה', 'תקשורת מול אחרים']
+  ];
+  const lines = [
+    ['"אני יושבת דקה בשקט, מתמקדת רק בנשימה שלי ובמה שקורה סביבי עכשיו, בלי לשפוט את המחשבות."', 'mind'],
+    ['"הדחף בשיאו עכשיו — אני שוטפת פנים במים קרים ומחכה שהגל הקשה יחלוף בלי לפגוע בעצמי."', 'dist'],
+    ['"במהלך השבוע אני מקפידה לישון מספיק ולשלב פעילויות שמשפרות לי את מצב הרוח, כדי להגיע רגועה יותר לרגעי לחץ."', 'reg'],
+    ['"אני יושבת עם אמא שלי, מסבירה לה ברוגע מה פגע בי בריב ומבקשת ממנה עזרה."', 'inter']
+  ];
+  let idx = 0, busy = false, right = null;
+  frame('<h2>"ארגז הכלים של טל" — יישום DBT-A</h2>' +
+    '<div class="card story"><div class="lbl">המשך הסיפור</div><p style="margin:0">בעקבות ההפניה האחראית מבית הספר, טל מתחילה טיפול DBT-A (הכולל גם עבודה עם הוריה). ערב אחד, אחרי ריב נוסף עם אמה, המצוקה עולה — אבל הפעם היא משתמשת ב-4 המיומנויות שלמדה.</p></div>' +
+    '<p class="instr">קראו כל פעולה שטל עושה ברגע המשבר (4 משפטים בזה אחר זה), ולחצו על מיומנות ה-DBT-A שמתאימה לה.</p>', false);
+  const work = $('#work');
+  function render(){
+    work.innerHTML = '<div class="card hi" id="line"><div class="counter">' + (idx + 1) + '/4</div><div class="quote" style="margin-top:4px">' + lines[idx][0] + '</div></div>' +
+      '<div class="stack">' + skills.map(s => '<button class="opt' + (right === s[0] ? ' right' : '') + '" data-skill="' + s[0] + '">' +
+        s[1] + '<span class="sub">' + s[2] + '</span></button>').join('') + '</div>';
+  }
+  render();
+  work.addEventListener('click', e => {
+    const b = e.target.closest('[data-skill]'); if (!b || locked || busy) return;
+    if (b.dataset.skill !== lines[idx][1]) { sfx('bad'); shake(b); const fb = $('#fb'); fb.className = 'fb bad fade'; fb.innerHTML = '<b>נסו שוב!</b>איזו מיומנות מתאימה בדיוק למה שטל עושה במשפט הזה?'; return; }
+    right = b.dataset.skill; busy = true; $('#fb').className = ''; $('#fb').innerHTML = ''; render();
+    if (idx === 3) {
+      busy = false;
+      win('כל הכבוד! טיפול DBT-A לא רק \'מכבה\' את הפגיעה העצמית — הוא נותן לטל ארגז כלים מעשי שקוטע את מעגל הפציעה העצמית ופותח דרך בטוחה יותר להתמודד עם מצוקה.');
+    } else {
+      sfx('ok');
+      setTimeout(() => { idx++; right = null; busy = false; render(); $('#line').classList.add('fade'); }, 850);
+    }
+  });
+}
+
+/* ================= End ================= */
+function finale(){
+  const ins = [
+    'NSSI היא פגיעה ישירה ומכוונת ברקמת הגוף ללא כוונה אובדנית. פגיעה עקיפה (כמו צום) והתנהגויות קלות ונפוצות (כמו כסיסת ציפורניים) אינן נכללות.',
+    'הפגיעה ממלאת תפקידים תוך-אישיים — ויסות רגשי ויציאה מדיסוציאציה — והמנגנון המרכזי הוא Pain Offset Relief.',
+    'הפרדוקס הכפול: NSSI יכול לשמש "שסתום לחץ" רגעי, אך הוא מנבא חזק לאובדנות לאורך זמן — ולכן מעריכים סיכון אובדני במקביל.',
+    'בבית הספר: לא מבטיחים סודיות מוחלטת, מקשיבים ללא שיפוטיות ופועלים לפי 5 שלבי המענה והליווי.',
+    'DBT-A נותן ארגז כלים מעשי: קשיבות, סבילות למצוקה, ויסות רגשי ויעילות בין-אישית.'
+  ];
+  screen.innerHTML = '<div class="fade"><h1>תודה על שיתוף הפעולה!</h1>' +
+    '<p class="instr">טל רגועה יותר, מובנת, ועם כלים להתמודד. אלה 5 התובנות מהמסע:</p>' +
+    ins.map((t, i) => '<div class="card insight"><span class="n">' + (i + 1) + '</span><div>' + t + '</div></div>').join('') +
+    '<p class="sources">מקורות: <span>Hooley et al., 2020; Moloney et al., 2024; Taylor et al., 2018; Hooley &amp; Franklin, 2018; NICE NG225; Witt et al., 2021</span></p>' +
+    '<button class="btn" id="againBtn">שחקו שוב מההתחלה ↺</button></div>';
+  $('#againBtn').addEventListener('click', () => { sfx('tap'); start(); });
+}
+
+start();
+})();
+</script>
+</body>
+</html>
